@@ -26,8 +26,9 @@ def render_daily_pulse_svg(report: ObservatoryReport) -> str:
         y = 265 + idx * 56
         bar_w = max(8, int(d.volume_share_pct * 3.8))
         color = BAR_COLORS[idx % len(BAR_COLORS)]
+        dex_label = d.dex_id.replace("-solana", "").upper()[:20]
         dex_svg.append(
-            f'<text x="56" y="{y}" fill="#e2e8f0" font-size="16" font-weight="700" font-family="ui-monospace, monospace">{escape(d.dex_id.upper()[:16])}</text>'
+            f'<text x="56" y="{y}" fill="#e2e8f0" font-size="16" font-weight="700" font-family="ui-monospace, monospace">{escape(dex_label)}</text>'
             f'<text x="540" y="{y}" fill="#94a3b8" font-size="15" text-anchor="end" font-family="ui-monospace, monospace">{d.volume_share_pct:.1f}% · {escape(fmt_usd(d.volume_24h_usd))}</text>'
             f'<rect x="56" y="{y + 10}" width="484" height="12" rx="6" fill="#1e293b"/>'
             f'<rect x="56" y="{y + 10}" width="{min(484, bar_w)}" height="12" rx="6" fill="{color}"/>'
@@ -54,6 +55,12 @@ def render_daily_pulse_svg(report: ObservatoryReport) -> str:
         else "Live Solana Long-Tail Observatory"
     )
 
+    hhi_short = {
+        "HIGHLY CONCENTRATED": "CONCENTRATED",
+        "MODERATELY CONCENTRATED": "MODERATE",
+        "COMPETITIVE": "COMPETITIVE",
+    }.get(report.dex_concentration_label, report.dex_concentration_label[:12])
+
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -75,8 +82,8 @@ def render_daily_pulse_svg(report: ObservatoryReport) -> str:
 
   <!-- KPI Cards -->
   <rect x="56" y="132" width="255" height="78" rx="12" fill="#0f172a" stroke="#334155"/>
-  <text x="74" y="158" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">SOL SPOT &amp; DOMINANCE</text>
-  <text x="74" y="192" fill="#ffffff" font-size="24" font-weight="800" font-family="ui-monospace, monospace">{sol_price} <tspan fill="{sol_color}" font-size="16">{escape(sol_chg)}</tspan></text>
+  <text x="74" y="158" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">SOL SPOT · DOM {m.sol_dominance_pct:.2f}%</text>
+  <text x="74" y="192" fill="#ffffff" font-size="24" font-weight="800" font-family="ui-monospace, monospace">{sol_price} <tspan fill="{sol_color}" font-size="15">{escape(sol_chg)}</tspan></text>
 
   <rect x="331" y="132" width="255" height="78" rx="12" fill="#0f172a" stroke="#334155"/>
   <text x="349" y="158" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">SAMPLED SOL DEX 24H VOL</text>
@@ -84,7 +91,7 @@ def render_daily_pulse_svg(report: ObservatoryReport) -> str:
 
   <rect x="606" y="132" width="265" height="78" rx="12" fill="#0f172a" stroke="#334155"/>
   <text x="624" y="158" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">DEX CONCENTRATION (HHI)</text>
-  <text x="624" y="192" fill="#818cf8" font-size="24" font-weight="800" font-family="ui-monospace, monospace">{report.dex_hhi_score:.0f} <tspan fill="#cbd5e1" font-size="12">{escape(report.dex_concentration_label[:12])}</tspan></text>
+  <text x="624" y="192" fill="#818cf8" font-size="24" font-weight="800" font-family="ui-monospace, monospace">{report.dex_hhi_score:.0f} <tspan fill="#cbd5e1" font-size="12">{escape(hhi_short)}</tspan></text>
 
   <rect x="891" y="132" width="253" height="78" rx="12" fill="#0f172a" stroke="#334155"/>
   <text x="909" y="158" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">LONG-TAIL VELOCITY</text>

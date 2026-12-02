@@ -66,6 +66,8 @@ def _safe_int(v: Any, default: int = 0) -> int:
 def fmt_usd(val: float | None) -> str:
     if val is None:
         return "N/A"
+    if val == 0:
+        return "$0.00"
     if abs(val) >= 1e12:
         return f"${val / 1e12:.2f}T"
     if abs(val) >= 1e9:
